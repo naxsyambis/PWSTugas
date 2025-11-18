@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard</title>
+
+  <style>
+    body {
+      font-family: Poppins;
+      background: #f1f8e9;
+      padding: 30px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    th, td {
+      border: 1px solid #c5e1a5;
+      padding: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Dashboard Admin</h1>
+<p>List User dan API Key</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>User</th>
+      <th>Email</th>
+      <th>API Key</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody id="data"></tbody>
+</table>
+
+<script>
+async function loadData() {
+  const token = localStorage.getItem("token");
+
+  const res = await fetch("/admin-panel/users", {
+    headers: {
+      Authorization: "Bearer " + token
+    }
+  });
+
+  const data = await res.json();
+
+  const tbody = document.getElementById("data");
+  tbody.innerHTML = "";
+
+  data.forEach(row => {
+    let status = "ON";
+    const createdAt = new Date(row.created_at);
+    const now = new Date();
+
+    const diff = (now - createdAt) / (1000 * 60 * 60 * 24);
+    if (diff > 30) status = "OFF";
+
+    tbody.innerHTML += `
+      <tr>
+        <td>${row.firstname} ${row.lastname}</td>
+        <td>${row.email}</td>
+        <td>${row.api_key}</td>
+        <td>${status}</td>
+      </tr>
+    `;
+  });
+}
+
+loadData();
+</script>
+
+</body>
+</html>

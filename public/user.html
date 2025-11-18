@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Input User</title>
+
+  <style>
+    body {
+      font-family: Poppins;
+      background: #f3e5f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .box {
+      width: 360px;
+      background: white;
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    input {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px;
+      border: 2px solid #ce93d8;
+      border-radius: 10px;
+    }
+    button {
+      width: 100%;
+      margin-top: 15px;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: #ba68c8;
+      color: white;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h2>Isi Data User</h2>
+
+  <label>API Key</label>
+  <input type="text" id="apiKey" readonly>
+
+  <input type="text" id="firstname" placeholder="First Name">
+  <input type="text" id="lastname" placeholder="Last Name">
+  <input type="email" id="email" placeholder="Email">
+
+  <button onclick="saveUser()">Simpan</button>
+</div>
+
+<script>
+  // ambil api key terakhir
+  document.getElementById("apiKey").value = localStorage.getItem("lastApiKey");
+
+  async function saveUser() {
+    const firstname = document.getElementById("firstname").value;
+    const lastname = document.getElementById("lastname").value;
+    const email = document.getElementById("email").value;
+    const apiKey = localStorage.getItem("lastApiKey");
+
+    if (!firstname || !lastname || !email) {
+      alert("Isi semua form!");
+      return;
+    }
+
+    // ambil ID API key dari database
+    const apikeyRes = await fetch("/api/cekapi", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ apiKey })
+    });
+
+    const cek = await apikeyRes.json();
+    if (!cek.success) return alert("API Key tidak ditemukan!");
+
+    // simpan user
+    const save = await fetch("/user/save", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        firstname,
+        lastname,
+        email,
+        apikey_id: cek.id
+      })
+    });
+
+    const data = await save.json();
+    alert(data.message);
+  }
+</script>
+
+</body>
+</html>
